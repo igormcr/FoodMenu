@@ -1,0 +1,113 @@
+@page
+@model FoodsModel
+@using RandomMenuProject.Models
+@{
+    ViewData["Title"] = "Gerenciar Pratos";
+}
+
+<div class="text-center">
+    <h1 class="display-5">✏️ Gerenciar Pratos</h1>
+    <p class="text-muted">Cadastre, remova e classifique os pratos que serão usados na geração do menu.</p>
+
+    @if (!string.IsNullOrEmpty(Model.ViewModel.ErrorMessage))
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            @Model.ViewModel.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row mt-4">
+        <div class="col-md-8 offset-md-2">
+            <!-- Add Food Form -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Adicionar prato</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="AddFood">
+                        <div class="input-group">
+                            <input type="text"
+                                   class="form-control"
+                                   asp-for="NewFood"
+                                   placeholder="Insira um prato"
+                                   required>
+                            <select class="form-select"
+                                    name="NewFoodCategory"
+                                    id="NewFoodCategory"
+                                    style="max-width: 200px;"
+                                    aria-label="Categoria do prato">
+                                @foreach (var category in Enum.GetValues<FoodCategory>())
+                                {
+                                    <option value="@category" selected="@(Model.NewFoodCategory == category)">@category.DisplayName()</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-success">
+                                ➕ Adicionar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Food List -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Lista de pratos</h5>
+                    <span class="badge bg-light text-dark">@Model.ViewModel.Foods.Count</span>
+                </div>
+                <div class="card-body">
+                    @if (Model.ViewModel.Foods.Count == 0)
+                    {
+                        <p class="text-muted">Sem pratos cadastrados.</p>
+                    }
+                    else
+                    {
+                        <div class="small text-muted mb-3">
+                            🥩 @Model.ViewModel.RedMeatCount carnes vermelhas ·
+                            🍗 @Model.ViewModel.ChickenCount frangos ·
+                            🐟 @Model.ViewModel.FishCount peixes ·
+                            🍚 @Model.ViewModel.SideCount acompanhamentos
+                        </div>
+
+                        <div class="list-group">
+                            @foreach (var food in Model.ViewModel.Foods)
+                            {
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span>
+                                            @food.Name
+                                            <span class="badge @food.Category.BadgeClass() ms-1">@food.Category.DisplayName()</span>
+                                        </span>
+                                        <form method="post" asp-page-handler="DeleteFood" style="display: inline;">
+                                            <input type="hidden" name="id" value="@food.Id" />
+                                            <button type="submit" class="btn btn-danger btn-sm">
+                                                🗑️ Remover
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <form method="post" asp-page-handler="UpdateCategory" class="d-flex gap-2">
+                                        <input type="hidden" name="id" value="@food.Id" />
+                                        <select name="category" class="form-select form-select-sm" aria-label="Categoria de @food.Name">
+                                            @foreach (var category in Enum.GetValues<FoodCategory>())
+                                            {
+                                                <option value="@category" selected="@(food.Category == category)">@category.DisplayName()</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-outline-primary btn-sm">
+                                            Salvar categoria
+                                        </button>
+                                    </form>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="d-grid">
+                <a class="btn btn-outline-secondary" asp-page="/Index">← Voltar para gerar menu</a>
+            </div>
+        </div>
+    </div>
+</div>
