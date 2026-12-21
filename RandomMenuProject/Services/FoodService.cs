@@ -25,7 +25,7 @@ public class FoodService
                           .ToListAsync();
     }
 
-    public async Task AddAsync(string name)
+    public async Task AddAsync(string name, FoodCategory category = FoodCategory.Acompanhamento)
     {
         var existing = await _foods.Find(f => f.Name == name).FirstOrDefaultAsync();
         if (existing != null)
@@ -36,10 +36,18 @@ public class FoodService
         var food = new FoodItem
         {
             Name = name,
+            Category = category,
             CreatedAt = DateTime.UtcNow
         };
 
         await _foods.InsertOneAsync(food);
+    }
+
+    public async Task UpdateCategoryAsync(string id, FoodCategory category)
+    {
+        var filter = Builders<FoodItem>.Filter.Eq(f => f.Id, id);
+        var update = Builders<FoodItem>.Update.Set(f => f.CategoryName, category.ToString());
+        await _foods.UpdateOneAsync(filter, update);
     }
 
     public async Task DeleteAsync(string id)

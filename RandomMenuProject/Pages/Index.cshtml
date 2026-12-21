@@ -1,5 +1,6 @@
 ﻿@page
 @model IndexModel
+@using RandomMenuProject.Models
 @{
     ViewData["Title"] = "Food Menu Generator";
 }
@@ -17,119 +18,130 @@
 
     <div class="row mt-4">
         <div class="col-md-6 offset-md-3">
-            <!-- Add Food Form -->
+            <!-- Generate Menu Section -->
             <div class="card mb-4">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0">Adicionar pratos</h5>
-                </div>
-                <div class="card-body">
-                    <form method="post" asp-page-handler="AddFood">
-                        <div class="input-group">
-                            <input type="text"
-                                   class="form-control"
-                                   asp-for="NewFood"
-                                   placeholder="Insira um prato"
-                                   required>
-                            <button type="submit" class="btn btn-success">
-                                ➕ Adicionar prato
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <!-- Food List -->
-            <div class="card mb-4">
-                <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">Lista de pratos</h5>
-                    <span class="badge bg-light text-dark">@Model.ViewModel.Foods.Count</span>
+                <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">🎲 Gerar Menu</h5>
+                    <a class="btn btn-sm btn-light" asp-page="/Foods">✏️ Editar pratos</a>
                 </div>
                 <div class="card-body">
                     @if (Model.ViewModel.Foods.Count == 0)
                     {
-                        <p class="text-muted">Sem pratos encontrados</p>
+                        <div class="alert alert-info mb-0">
+                            Nenhum prato cadastrado ainda.
+                            <a asp-page="/Foods" class="alert-link">Cadastre seus pratos</a> para gerar um menu.
+                        </div>
                     }
                     else
                     {
-                        <div class="list-group">
-                            @foreach (var food in Model.ViewModel.Foods)
-                            {
-                                <div class="list-group-item d-flex justify-content-between align-items-center">
-                                    @food.Name
-                                    <form method="post" asp-page-handler="DeleteFood" style="display: inline;">
-                                        <input type="hidden" name="id" value="@food.Id" />
-                                        <button type="submit" class="btn btn-danger btn-sm">
-                                            🗑️ Remover
-                                        </button>
-                                    </form>
+                        <form method="post" asp-page-handler="GenerateMenu">
+                            <div class="btn-group w-100 mb-3" role="group" aria-label="Modo de geração">
+                                <input type="radio"
+                                       class="btn-check"
+                                       name="GenerationMode"
+                                       id="modeAuto"
+                                       value="@MenuGenerationMode.Automatic"
+                                       checked="@(Model.GenerationMode == MenuGenerationMode.Automatic)"
+                                       autocomplete="off">
+                                <label class="btn btn-outline-dark" for="modeAuto">🎲 Automático (realista)</label>
+
+                                <input type="radio"
+                                       class="btn-check"
+                                       name="GenerationMode"
+                                       id="modeManual"
+                                       value="@MenuGenerationMode.Manual"
+                                       checked="@(Model.GenerationMode == MenuGenerationMode.Manual)"
+                                       autocomplete="off">
+                                <label class="btn btn-outline-dark" for="modeManual">🎯 Manual (por tipo)</label>
+                            </div>
+
+                            <div id="autoHint" class="alert alert-light border small mb-3">
+                                Sorteia um menu parecido com os reais: de 3 a 5 pratos principais variando entre
+                                🥩 carne vermelha, 🍗 frango e 🐟 peixe (ex.: 2 carnes vermelhas + 1 frango, ou
+                                1 carne vermelha + 1 frango + 1 peixe), mais 1 a 3 🍚 acompanhamentos.
+                            </div>
+
+                            <div id="manualFields" class="mb-3">
+                                <div class="row g-3">
+                                    <div class="col-6">
+                                        <label asp-for="NumberOfRedMeats" class="form-label fw-bold small">🥩 Carnes vermelhas</label>
+                                        <input type="number"
+                                               asp-for="NumberOfRedMeats"
+                                               class="form-control"
+                                               min="0"
+                                               max="@Model.ViewModel.RedMeatCount">
+                                        <div class="form-text">Disponível: @Model.ViewModel.RedMeatCount</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label asp-for="NumberOfChicken" class="form-label fw-bold small">🍗 Frangos</label>
+                                        <input type="number"
+                                               asp-for="NumberOfChicken"
+                                               class="form-control"
+                                               min="0"
+                                               max="@Model.ViewModel.ChickenCount">
+                                        <div class="form-text">Disponível: @Model.ViewModel.ChickenCount</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label asp-for="NumberOfFish" class="form-label fw-bold small">🐟 Peixes</label>
+                                        <input type="number"
+                                               asp-for="NumberOfFish"
+                                               class="form-control"
+                                               min="0"
+                                               max="@Model.ViewModel.FishCount">
+                                        <div class="form-text">Disponível: @Model.ViewModel.FishCount</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label asp-for="NumberOfSides" class="form-label fw-bold small">🍚 Acompanhamentos</label>
+                                        <input type="number"
+                                               asp-for="NumberOfSides"
+                                               class="form-control"
+                                               min="0"
+                                               max="@Model.ViewModel.SideCount">
+                                        <div class="form-text">Disponível: @Model.ViewModel.SideCount</div>
+                                    </div>
                                 </div>
-                            }
-                        </div>
+                            </div>
+
+                            <div class="form-text mb-3">
+                                Cadastrados: @Model.ViewModel.RedMeatCount 🥩 · @Model.ViewModel.ChickenCount 🍗 · @Model.ViewModel.FishCount 🐟 · @Model.ViewModel.SideCount 🍚
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-warning btn-lg">
+                                    🎲 Gerar Menu
+                                </button>
+                            </div>
+                        </form>
                     }
                 </div>
             </div>
 
-            <!-- Generate Menu Section -->
-            <div class="card mb-4">
-                <div class="card-header bg-warning text-dark">
-                    <h5 class="mb-0">🎲 Gerar Menu</h5>
-                </div>
-                <div class="card-body">
-                    <form method="post" asp-page-handler="GenerateMenu">
-                        <div class="mb-3">
-                            <label asp-for="NumberOfPlates" class="form-label fw-bold">
-                                Quantidade de pratos
-                            </label>
-                            <div class="input-group">
-                                <input type="number"
-                                       asp-for="NumberOfPlates"
-                                       class="form-control"
-                                       min="1"
-                                       max="@Model.ViewModel.Foods.Count"
-                                       placeholder="Número de pratos">
-                                <span class="input-group-text">🍽️</span>
-                            </div>
-                            <div class="form-text">
-                                Escolha entre 1 e @Model.ViewModel.Foods.Count pratos
-                                @if (Model.ViewModel.Foods.Count > 0)
-                                {
-                                    <span>(@Model.ViewModel.Foods.Count pratos disponiveis)</span>
-                                }
-                            </div>
-                        </div>
-
-                        <div class="d-grid gap-2">
-                            <button type="submit"
-                                    class="btn btn-warning btn-lg"
-                                    disabled="@(Model.ViewModel.Foods.Count == 0)">
-                                🎲 Gerar Menu
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <!-- Menu Display -->
             <!-- Menu Display -->
             @if (Model.ViewModel.Menu != null && Model.ViewModel.Menu.Count > 0)
             {
                 // We create the formatted string here using LINQ
                 // This joins the items with a new line and adds numbering
                 var menuTextContent = string.Join(Environment.NewLine,
-                Model.ViewModel.Menu.Select((item, index) => $"{index + 1}. {item}"));
+                Model.ViewModel.Menu.Select((item, index) => $"{index + 1}. {item.Name}"));
 
                 <div class="card mb-4">
                     <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
                         <h5 class="mb-0">📋 Menu Aleatório</h5>
-                        <span class="badge bg-light text-dark">@Model.ViewModel.Menu.Count pratos</span>
+                        <span class="badge bg-light text-dark">
+                            @Model.ViewModel.Menu.Count pratos · @Model.ViewModel.MenuMeatCount 🥩🍗🐟 · @Model.ViewModel.MenuSideCount 🍚
+                        </span>
                     </div>
                     <div class="card-body">
                         <!-- Visual List (The one you already had) -->
                         <ol class="list-group list-group-numbered mb-4">
                             @for (int i = 0; i < Model.ViewModel.Menu.Count; i++)
                             {
+                                var item = Model.ViewModel.Menu[i];
                                 <li class="list-group-item d-flex justify-content-between align-items-center">
-                                    <span><strong class="me-2">@(i + 1).</strong> @Model.ViewModel.Menu[i]</span>
+                                    <span>
+                                        <strong class="me-2">@(i + 1).</strong> @item.Name
+                                        <span class="badge @item.Category.BadgeClass() ms-1">@item.Category.DisplayName()</span>
+                                    </span>
                                     <span class="badge bg-primary rounded-pill">Plate @(i + 1)</span>
                                 </li>
                             }
@@ -143,15 +155,22 @@
                             <div class="input-group">
                                 <textarea class="form-control"
                                       id="menuTextArea"
-                                      rows="5"
+                                      rows="6"
                                       readonly>@menuTextContent</textarea>
                             </div>
                             <div id="copyFeedback" class="form-text text-success" style="display:none;">Copiado para a área de transferência!</div>
                         </div>
 
                         <div class="mt-4">
-                            <form method="post" asp-page-string="GenerateMenu">
-                                <input type="hidden" asp-for="NumberOfPlates" value="@Model.ViewModel.Menu.Count" />
+                            <form method="post" asp-page-handler="GenerateMenu">
+                                <input type="hidden" name="GenerationMode" value="@Model.GenerationMode" />
+                                @if (Model.GenerationMode == MenuGenerationMode.Manual)
+                                {
+                                    <input type="hidden" name="NumberOfRedMeats" value="@Model.NumberOfRedMeats" />
+                                    <input type="hidden" name="NumberOfChicken" value="@Model.NumberOfChicken" />
+                                    <input type="hidden" name="NumberOfFish" value="@Model.NumberOfFish" />
+                                    <input type="hidden" name="NumberOfSides" value="@Model.NumberOfSides" />
+                                }
                                 <button type="submit" class="btn btn-outline-success btn-sm w-100">
                                     🔄 Sortear novamente
                                 </button>
@@ -164,3 +183,26 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const autoRadio = document.getElementById('modeAuto');
+            const manualRadio = document.getElementById('modeManual');
+            const manualFields = document.getElementById('manualFields');
+            const autoHint = document.getElementById('autoHint');
+
+            if (!autoRadio || !manualRadio || !manualFields || !autoHint) return;
+
+            function updateMode() {
+                const isManual = manualRadio.checked;
+                manualFields.classList.toggle('d-none', !isManual);
+                autoHint.classList.toggle('d-none', isManual);
+            }
+
+            autoRadio.addEventListener('change', updateMode);
+            manualRadio.addEventListener('change', updateMode);
+            updateMode();
+        })();
+    </script>
+}

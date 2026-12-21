@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using RandomMenuProject.Models;
 using RandomMenuProject.Services;
 using RandomMenuProject.ViewModels;
 
@@ -10,10 +11,19 @@ public class IndexModel : PageModel
     private readonly FoodService _foodService;
 
     [BindProperty]
-    public string? NewFood { get; set; }
+    public MenuGenerationMode GenerationMode { get; set; } = MenuGenerationMode.Automatic;
 
     [BindProperty]
-    public int NumberOfPlates { get; set; } = 3;
+    public int NumberOfRedMeats { get; set; } = 1;
+
+    [BindProperty]
+    public int NumberOfChicken { get; set; } = 1;
+
+    [BindProperty]
+    public int NumberOfFish { get; set; } = 0;
+
+    [BindProperty]
+    public int NumberOfSides { get; set; } = 1;
 
     public IndexViewModel ViewModel { get; set; } = new();
 
@@ -27,49 +37,23 @@ public class IndexModel : PageModel
         ViewModel.Foods = await _foodService.GetAllAsync();
     }
 
-    public async Task<IActionResult> OnPostAddFoodAsync()
-    {
-        if (!string.IsNullOrWhiteSpace(NewFood))
-        {
-            try
-            {
-                await _foodService.AddAsync(NewFood.Trim());
-            }
-            catch (InvalidOperationException ex)
-            {
-                ViewModel.Foods = await _foodService.GetAllAsync();
-                ViewModel.ErrorMessage = ex.Message;
-                return Page();
-            }
-        }
-
-        return RedirectToPage();
-    }
-
-    public async Task<IActionResult> OnPostDeleteFoodAsync(string id)
-    {
-        if (!string.IsNullOrEmpty(id))
-        {
-            await _foodService.DeleteAsync(id);
-        }
-
-        return RedirectToPage();
-    }
-
-    public async Task<IActionResult> OnPostGenerateMenu()
+    public async Task<IActionResult> OnPostGenerateMenuAsync()
     {
         var foods = await _foodService.GetAllAsync();
         ViewModel.Foods = foods;
 
-        // Make sure we don't try to get more plates than available foods
-        var platesToGenerate = Math.Min(NumberOfPlates, foods.Count);
-
         var rng = new Random();
-        var foodNames = foods.Select(f => f.Name).ToList();
+        MenuComposition composition = GenerationMode == MenuGenerationMode.Manual
+            ? MenuComposer.ComposeManual(foods, NumberOfRedMeats, NumberOfChicken, NumberOfFish, NumberOfSides, rng)
+            : MenuComposer.ComposeAutomatic(foods, rng);
 
-        // Shuffle and take only the requested number
-        ViewModel.Menu = foodNames.OrderBy(x => rng.Next()).Take(platesToGenerate).ToList();
-        ViewModel.NumberOfPlates = NumberOfPlates;
+        ViewModel.Menu = composition.Menu;
+        ViewModel.ErrorMessage = composition.Warning;
+        ViewModel.GenerationMode = GenerationMode;
+        ViewModel.NumberOfRedMeats = NumberOfRedMeats;
+        ViewModel.NumberOfChicken = NumberOfChicken;
+        ViewModel.NumberOfFish = NumberOfFish;
+        ViewModel.NumberOfSides = NumberOfSides;
 
         return Page();
     }
