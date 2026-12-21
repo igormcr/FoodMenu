@@ -44,17 +44,3 @@ Ou abra a solução no Visual Studio e inicie a depuração.
 
 - Use `appsettings.json` e variáveis de ambiente para configurações.
 - Para segredos locais, use `dotnet user-secrets` quando aplicável.
-
-## Como contribuir
-
-1. Abra uma issue para discutir alterações.
-2. Crie uma branch para a sua alteração.
-3. Envie um pull request com descrição clara.
-
-## Licença
-
-Adicione o tipo de licença do projeto (por exemplo, `MIT`) ou remova esta seção se não aplicável.
-
-## Contato
-
-Abra issues no repositório para dúvidas, sugestões e reportes de bugs.
