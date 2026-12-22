@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model IndexModel
 @using RandomMenuProject.Models
 @{
@@ -58,7 +58,7 @@
                             <div id="autoHint" class="alert alert-light border small mb-3">
                                 Sorteia um menu parecido com os reais: de 3 a 5 pratos principais variando entre
                                 🥩 carne vermelha, 🍗 frango e 🐟 peixe (ex.: 2 carnes vermelhas + 1 frango, ou
-                                1 carne vermelha + 1 frango + 1 peixe), mais 1 a 3 🍚 acompanhamentos.
+                                1 carne vermelha + 1 frango + 1 peixe), mais 1 a 3 🍚 diversos.
                             </div>
 
                             <div id="manualFields" class="mb-3">
@@ -91,19 +91,19 @@
                                         <div class="form-text">Disponível: @Model.ViewModel.FishCount</div>
                                     </div>
                                     <div class="col-6">
-                                        <label asp-for="NumberOfSides" class="form-label fw-bold small">🍚 Acompanhamentos</label>
+                                        <label asp-for="NumberOfSides" class="form-label fw-bold small">🍚 Diversos</label>
                                         <input type="number"
                                                asp-for="NumberOfSides"
                                                class="form-control"
                                                min="0"
-                                               max="@Model.ViewModel.SideCount">
-                                        <div class="form-text">Disponível: @Model.ViewModel.SideCount</div>
+                                               max="@Model.ViewModel.DiversosCount">
+                                        <div class="form-text">Disponível: @Model.ViewModel.DiversosCount</div>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="form-text mb-3">
-                                Cadastrados: @Model.ViewModel.RedMeatCount 🥩 · @Model.ViewModel.ChickenCount 🍗 · @Model.ViewModel.FishCount 🐟 · @Model.ViewModel.SideCount 🍚
+                                Cadastrados: @Model.ViewModel.RedMeatCount 🥩 · @Model.ViewModel.ChickenCount 🍗 · @Model.ViewModel.FishCount 🐟 · @Model.ViewModel.DiversosCount 🍚
                             </div>
 
                             <div class="d-grid gap-2">
@@ -128,7 +128,7 @@
                     <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
                         <h5 class="mb-0">📋 Menu Aleatório</h5>
                         <span class="badge bg-light text-dark">
-                            @Model.ViewModel.Menu.Count pratos · @Model.ViewModel.MenuMeatCount 🥩🍗🐟 · @Model.ViewModel.MenuSideCount 🍚
+                            @Model.ViewModel.Menu.Count pratos · @Model.ViewModel.MenuMeatCount 🥩🍗🐟 · @Model.ViewModel.MenuDiversosCount 🍚
                         </span>
                     </div>
                     <div class="card-body">

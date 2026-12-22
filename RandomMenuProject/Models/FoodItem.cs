@@ -12,23 +12,29 @@ public class FoodItem
     [BsonElement("name")]
     public string Name { get; set; } = null!;
 
-    // Stored as string to keep compatibility with existing documents (including the legacy "Carne" value)
+    // Stored as string to keep compatibility with existing documents (including legacy values)
     [BsonElement("category")]
-    public string CategoryName { get; set; } = FoodCategory.Acompanhamento.ToString();
+    public string CategoryName { get; set; } = FoodCategory.Diversos.ToString();
 
     [BsonIgnore]
     public FoodCategory Category
     {
         get
         {
+            // Legacy values from earlier versions
             if (string.Equals(CategoryName, "Carne", StringComparison.OrdinalIgnoreCase))
             {
                 return FoodCategory.CarneVermelha;
             }
 
+            if (string.Equals(CategoryName, "Acompanhamento", StringComparison.OrdinalIgnoreCase))
+            {
+                return FoodCategory.Diversos;
+            }
+
             return Enum.TryParse<FoodCategory>(CategoryName, true, out var category)
                 ? category
-                : FoodCategory.Acompanhamento;
+                : FoodCategory.Diversos;
         }
         set => CategoryName = value.ToString();
     }

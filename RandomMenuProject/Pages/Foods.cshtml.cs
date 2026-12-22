@@ -14,7 +14,7 @@ public class FoodsModel : PageModel
     public string? NewFood { get; set; }
 
     [BindProperty]
-    public FoodCategory NewFoodCategory { get; set; } = FoodCategory.Acompanhamento;
+    public FoodCategory NewFoodCategory { get; set; } = FoodCategory.Diversos;
 
     public FoodsViewModel ViewModel { get; set; } = new();
 

@@ -21,7 +21,7 @@ public static class MenuComposer
         int redMeats,
         int chicken,
         int fish,
-        int sides,
+        int diversos,
         Random rng)
     {
         var warnings = new List<string>();
@@ -29,13 +29,13 @@ public static class MenuComposer
         var redPool = ByCategory(foods, FoodCategory.CarneVermelha);
         var chickenPool = ByCategory(foods, FoodCategory.Frango);
         var fishPool = ByCategory(foods, FoodCategory.Peixe);
-        var sidePool = ByCategory(foods, FoodCategory.Acompanhamento);
+        var diversosPool = ByCategory(foods, FoodCategory.Diversos);
 
         var menu = new List<FoodItem>();
         menu.AddRange(Pick(redPool, ClampRequest(redMeats, redPool.Count, "carne(s) vermelha(s)", warnings), rng));
         menu.AddRange(Pick(chickenPool, ClampRequest(chicken, chickenPool.Count, "frango(s)", warnings), rng));
         menu.AddRange(Pick(fishPool, ClampRequest(fish, fishPool.Count, "peixe(s)", warnings), rng));
-        menu.AddRange(Pick(sidePool, ClampRequest(sides, sidePool.Count, "acompanhamento(s)", warnings), rng));
+        menu.AddRange(Pick(diversosPool, ClampRequest(diversos, diversosPool.Count, "prato(s) diverso(s)", warnings), rng));
 
         if (menu.Count == 0)
         {
@@ -50,10 +50,10 @@ public static class MenuComposer
         var redPool = ByCategory(foods, FoodCategory.CarneVermelha);
         var chickenPool = ByCategory(foods, FoodCategory.Frango);
         var fishPool = ByCategory(foods, FoodCategory.Peixe);
-        var sidePool = ByCategory(foods, FoodCategory.Acompanhamento);
+        var diversosPool = ByCategory(foods, FoodCategory.Diversos);
 
         var totalMeats = redPool.Count + chickenPool.Count + fishPool.Count;
-        if (totalMeats == 0 && sidePool.Count == 0)
+        if (totalMeats == 0 && diversosPool.Count == 0)
         {
             return new MenuComposition(new List<FoodItem>(), "Cadastre pratos antes de gerar o menu.");
         }
@@ -84,18 +84,18 @@ public static class MenuComposer
             }
         }
 
-        if (sidePool.Count > 0)
+        if (diversosPool.Count > 0)
         {
-            // Usually 1-2 sides (occasionally 3); if there is no meat, favour more sides
+            // Usually 1-2 diversos (occasionally 3); if there is no meat, favour more diversos
             var roll = rng.Next(100);
-            var desiredSides = roll < 45 ? 1 : roll < 85 ? 2 : 3;
+            var desiredDiversos = roll < 45 ? 1 : roll < 85 ? 2 : 3;
             if (totalMeats == 0)
             {
-                desiredSides = Math.Max(desiredSides, 2);
+                desiredDiversos = Math.Max(desiredDiversos, 2);
             }
 
-            var sidesToTake = Math.Min(desiredSides, sidePool.Count);
-            menu.AddRange(Pick(sidePool, sidesToTake, rng));
+            var diversosToTake = Math.Min(desiredDiversos, diversosPool.Count);
+            menu.AddRange(Pick(diversosPool, diversosToTake, rng));
         }
 
         return new MenuComposition(Shuffle(menu, rng), null);

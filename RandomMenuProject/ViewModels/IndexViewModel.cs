@@ -17,8 +17,7 @@ public class IndexViewModel
     public int RedMeatCount => Foods.Count(f => f.Category == FoodCategory.CarneVermelha);
     public int ChickenCount => Foods.Count(f => f.Category == FoodCategory.Frango);
     public int FishCount => Foods.Count(f => f.Category == FoodCategory.Peixe);
-    public int SideCount => Foods.Count(f => f.Category == FoodCategory.Acompanhamento);
-
+    public int DiversosCount => Foods.Count(f => f.Category == FoodCategory.Diversos);
     public int MenuMeatCount => Menu?.Count(f => f.Category.IsMeat()) ?? 0;
-    public int MenuSideCount => Menu?.Count(f => !f.Category.IsMeat()) ?? 0;
+    public int MenuDiversosCount => Menu?.Count(f => !f.Category.IsMeat()) ?? 0;
 }

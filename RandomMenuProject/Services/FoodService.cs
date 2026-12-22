@@ -25,7 +25,7 @@ public class FoodService
                           .ToListAsync();
     }
 
-    public async Task AddAsync(string name, FoodCategory category = FoodCategory.Acompanhamento)
+    public async Task AddAsync(string name, FoodCategory category = FoodCategory.Diversos)
     {
         var existing = await _foods.Find(f => f.Name == name).FirstOrDefaultAsync();
         if (existing != null)
