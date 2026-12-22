@@ -23,7 +23,10 @@ public class IndexModel : PageModel
     public int NumberOfFish { get; set; } = 0;
 
     [BindProperty]
-    public int NumberOfSides { get; set; } = 1;
+    public int NumberOfDiversos { get; set; } = 1;
+
+    [BindProperty]
+    public int NumberOfAcompanhamentos { get; set; } = 1;
 
     public IndexViewModel ViewModel { get; set; } = new();
 
@@ -44,16 +47,43 @@ public class IndexModel : PageModel
 
         var rng = new Random();
         MenuComposition composition = GenerationMode == MenuGenerationMode.Manual
-            ? MenuComposer.ComposeManual(foods, NumberOfRedMeats, NumberOfChicken, NumberOfFish, NumberOfSides, rng)
+            ? MenuComposer.ComposeManual(
+                foods,
+                NumberOfRedMeats,
+                NumberOfChicken,
+                NumberOfFish,
+                NumberOfDiversos,
+                NumberOfAcompanhamentos,
+                rng)
             : MenuComposer.ComposeAutomatic(foods, rng);
 
         ViewModel.Menu = composition.Menu;
         ViewModel.ErrorMessage = composition.Warning;
-        ViewModel.GenerationMode = GenerationMode;
-        ViewModel.NumberOfRedMeats = NumberOfRedMeats;
-        ViewModel.NumberOfChicken = NumberOfChicken;
-        ViewModel.NumberOfFish = NumberOfFish;
-        ViewModel.NumberOfSides = NumberOfSides;
+
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostReplaceMenuItemAsync(int index, string? foodId, List<string>? menuIds)
+    {
+        var foods = await _foodService.GetAllAsync();
+        ViewModel.Foods = foods;
+
+        var ids = menuIds?.Where(id => !string.IsNullOrWhiteSpace(id)).ToList() ?? new List<string>();
+
+        if (!string.IsNullOrWhiteSpace(foodId) && index >= 0 && index < ids.Count)
+        {
+            var replacement = foods.FirstOrDefault(f => f.Id == foodId);
+            if (replacement != null)
+            {
+                ids[index] = foodId;
+            }
+        }
+
+        ViewModel.Menu = ids
+            .Select(id => foods.FirstOrDefault(f => f.Id == id))
+            .Where(f => f != null)
+            .Select(f => f!)
+            .ToList();
 
         return Page();
     }

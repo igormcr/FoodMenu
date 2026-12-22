@@ -22,6 +22,7 @@ public static class MenuComposer
         int chicken,
         int fish,
         int diversos,
+        int acompanhamentos,
         Random rng)
     {
         var warnings = new List<string>();
@@ -30,12 +31,14 @@ public static class MenuComposer
         var chickenPool = ByCategory(foods, FoodCategory.Frango);
         var fishPool = ByCategory(foods, FoodCategory.Peixe);
         var diversosPool = ByCategory(foods, FoodCategory.Diversos);
+        var acompanhamentoPool = ByCategory(foods, FoodCategory.Acompanhamento);
 
         var menu = new List<FoodItem>();
         menu.AddRange(Pick(redPool, ClampRequest(redMeats, redPool.Count, "carne(s) vermelha(s)", warnings), rng));
         menu.AddRange(Pick(chickenPool, ClampRequest(chicken, chickenPool.Count, "frango(s)", warnings), rng));
         menu.AddRange(Pick(fishPool, ClampRequest(fish, fishPool.Count, "peixe(s)", warnings), rng));
         menu.AddRange(Pick(diversosPool, ClampRequest(diversos, diversosPool.Count, "prato(s) diverso(s)", warnings), rng));
+        menu.AddRange(Pick(acompanhamentoPool, ClampRequest(acompanhamentos, acompanhamentoPool.Count, "acompanhamento(s)", warnings), rng));
 
         if (menu.Count == 0)
         {
@@ -51,9 +54,10 @@ public static class MenuComposer
         var chickenPool = ByCategory(foods, FoodCategory.Frango);
         var fishPool = ByCategory(foods, FoodCategory.Peixe);
         var diversosPool = ByCategory(foods, FoodCategory.Diversos);
+        var acompanhamentoPool = ByCategory(foods, FoodCategory.Acompanhamento);
 
         var totalMeats = redPool.Count + chickenPool.Count + fishPool.Count;
-        if (totalMeats == 0 && diversosPool.Count == 0)
+        if (totalMeats == 0 && diversosPool.Count == 0 && acompanhamentoPool.Count == 0)
         {
             return new MenuComposition(new List<FoodItem>(), "Cadastre pratos antes de gerar o menu.");
         }
@@ -86,16 +90,19 @@ public static class MenuComposer
 
         if (diversosPool.Count > 0)
         {
-            // Usually 1-2 diversos (occasionally 3); if there is no meat, favour more diversos
+            // Usually none or one extra dish (quiche, sopa...), sometimes two
             var roll = rng.Next(100);
-            var desiredDiversos = roll < 45 ? 1 : roll < 85 ? 2 : 3;
-            if (totalMeats == 0)
-            {
-                desiredDiversos = Math.Max(desiredDiversos, 2);
-            }
+            var desiredDiversos = totalMeats == 0 ? 2 : roll < 30 ? 0 : roll < 80 ? 1 : 2;
+            menu.AddRange(Pick(diversosPool, Math.Min(desiredDiversos, diversosPool.Count), rng));
+        }
 
-            var diversosToTake = Math.Min(desiredDiversos, diversosPool.Count);
-            menu.AddRange(Pick(diversosPool, diversosToTake, rng));
+        if (acompanhamentoPool.Count > 0)
+        {
+            // Acompanhamentos like arroz and farofa are almost always present, usually 1-2
+            var desiredAcompanhamentos = totalMeats == 0 && diversosPool.Count == 0
+                ? 2
+                : rng.Next(100) < 60 ? 1 : 2;
+            menu.AddRange(Pick(acompanhamentoPool, Math.Min(desiredAcompanhamentos, acompanhamentoPool.Count), rng));
         }
 
         return new MenuComposition(Shuffle(menu, rng), null);

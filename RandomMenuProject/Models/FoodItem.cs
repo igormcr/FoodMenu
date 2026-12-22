@@ -21,15 +21,10 @@ public class FoodItem
     {
         get
         {
-            // Legacy values from earlier versions
+            // Legacy value from an earlier version
             if (string.Equals(CategoryName, "Carne", StringComparison.OrdinalIgnoreCase))
             {
                 return FoodCategory.CarneVermelha;
-            }
-
-            if (string.Equals(CategoryName, "Acompanhamento", StringComparison.OrdinalIgnoreCase))
-            {
-                return FoodCategory.Diversos;
             }
 
             return Enum.TryParse<FoodCategory>(CategoryName, true, out var category)

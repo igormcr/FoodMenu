@@ -11,4 +11,5 @@ public class FoodsViewModel
     public int ChickenCount => Foods.Count(f => f.Category == FoodCategory.Frango);
     public int FishCount => Foods.Count(f => f.Category == FoodCategory.Peixe);
     public int DiversosCount => Foods.Count(f => f.Category == FoodCategory.Diversos);
+    public int AcompanhamentoCount => Foods.Count(f => f.Category == FoodCategory.Acompanhamento);
 }
