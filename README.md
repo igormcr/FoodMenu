@@ -1,60 +1,38 @@
-# RandomMenuProject
+# FoodMenu â€” RandomMenuProject
 
-Projeto Razor Pages em `.NET 8` para geração/visualização de menus aleatórios.
+AplicaÃ§Ã£o web em **ASP.NET Core Razor Pages (.NET 8)** para gerar e exibir menus aleatÃ³rios de refeiÃ§Ãµes.
 
-## Descrição
+## DescriÃ§Ã£o
 
-Aplicação web construída com Razor Pages. Fornece páginas para gerar e exibir menus aleatórios — fácil de executar e estender.
+- Gera e exibe menus aleatÃ³rios em pÃ¡ginas Razor
+- Organizada em `Models`, `ViewModels`, `Services` e `Pages`
+- Containerizada com Docker (build multi-stage .NET 8) e configurada para deploy no Railway (`railway.toml`)
 
-## Pré-requisitos
+## Stack
 
-- `.NET 8 SDK` instalado (verifique com `dotnet --version`).
-- (Opcional) Visual Studio 2022/2023 ou Visual Studio Code.
+- .NET 8 / ASP.NET Core Razor Pages
+- Docker
+- Railway
 
 ## Executando localmente
 
-1. Restaurar dependências:
-
-```
+```bash
 dotnet restore
-```
-
-2. Compilar:
-
-```
 dotnet build
-```
-
-3. Executar o projeto (exemplo caso o projeto esteja na raiz do repositório):
-
-```
 dotnet run --project RandomMenuProject
 ```
 
-Ou abra a solução no Visual Studio e inicie a depuração.
+## Executando com Docker
 
-## Estrutura típica
+```bash
+docker build -t foodmenu .
+docker run -p 8080:80 foodmenu
+```
 
-- `Pages/` — páginas Razor (`Index.cshtml`, `Index.cshtml.cs`, etc.)
-- `wwwroot/` — arquivos estáticos (CSS, JS, imagens)
-- `appsettings.json` — configurações
-- `Program.cs` — configuração e ponto de entrada
+## Estrutura
 
-## Configuração
-
-- Use `appsettings.json` e variáveis de ambiente para configurações.
-- Para segredos locais, use `dotnet user-secrets` quando aplicável.
-
-## Como contribuir
-
-1. Abra uma issue para discutir alterações.
-2. Crie uma branch para a sua alteração.
-3. Envie um pull request com descrição clara.
-
-## Licença
-
-Adicione o tipo de licença do projeto (por exemplo, `MIT`) ou remova esta seção se não aplicável.
-
-## Contato
-
-Abra issues no repositório para dúvidas, sugestões e reportes de bugs.
+- `RandomMenuProject/Pages` â€” pÃ¡ginas Razor (`Index.cshtml`, `Index.cshtml.cs`, ...)
+- `RandomMenuProject/Models`, `ViewModels`, `Services` â€” modelos, view models e lÃ³gica de geraÃ§Ã£o dos menus
+- `RandomMenuProject/wwwroot` â€” arquivos estÃ¡ticos (CSS, JS, imagens)
+- `Dockerfile` / `railway.toml` â€” build e deploy
+- `RandomMenuProject.sln` â€” soluÃ§Ã£o
